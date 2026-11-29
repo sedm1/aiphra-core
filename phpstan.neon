@@ -1,0 +1,15 @@
+parameters:
+    level: 5
+    phpVersion: 80500
+    paths:
+        - packages/core/src
+        - packages/core/tests
+        - packages/caldav/src
+        - packages/caldav/tests
+        - packages/google/src
+        - packages/google/tests
+        - packages/yandex/src
+        - packages/yandex/tests
+        - tests
+        - tools
+        - sandbox
