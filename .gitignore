@@ -1,6 +1,7 @@
 vendor/
 /packages/*/composer.lock
 /dist/
+/sandbox/
 
 # Local development documentation
 /AGENTS.md

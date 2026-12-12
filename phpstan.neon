@@ -12,4 +12,3 @@ parameters:
         - packages/yandex/tests
         - tests
         - tools
-        - sandbox
