@@ -2,15 +2,15 @@
     "name": "aiphra/yandex",
     "description": "Yandex Calendar provider over CalDAV for Aiphra.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.5",
-        "aiphra/caldav": "~0.1.0",
-        "aiphra/core": "~0.1.0"
+        "aiphra/caldav": "~0.2.0",
+        "aiphra/core": "~0.2.0"
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     },
     "config": {

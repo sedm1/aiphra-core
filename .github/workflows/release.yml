@@ -39,7 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" dist/"$RELEASE_TAG"/* --verify-tag --title "$RELEASE_TAG" --generate-notes
+        shell: bash
+        run: |
+          notes=(--generate-notes)
+          if [[ -s ".github/releases/$RELEASE_TAG.md" ]]; then
+            notes=(--notes-file ".github/releases/$RELEASE_TAG.md")
+          fi
+          gh release create "$RELEASE_TAG" dist/"$RELEASE_TAG"/* --verify-tag --title "$RELEASE_TAG" "${notes[@]}"
 
   repository:
     needs: archives

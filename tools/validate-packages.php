@@ -6,6 +6,7 @@ $root = dirname(__DIR__);
 runCommand(['composer', 'validate', '--strict'], $root);
 $allowed = [
     'aiphra/core' => [],
+    'aiphra/sync' => ['aiphra/core'],
     'aiphra/caldav' => ['aiphra/core'],
     'aiphra/google' => ['aiphra/core', 'aiphra/caldav'],
     'aiphra/yandex' => ['aiphra/core', 'aiphra/caldav'],

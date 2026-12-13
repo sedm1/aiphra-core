@@ -18,9 +18,9 @@ function testFiles(string $directory): array {
 }
 
 $package = $argv[1] ?? 'all';
-$packages = ['core', 'caldav', 'google', 'yandex'];
+$packages = ['core', 'caldav', 'google', 'sync', 'yandex'];
 if (!in_array($package, ['all', 'scenarios', ...$packages], true)) {
-    fwrite(STDERR, "Usage: php tests/run.php [all|core|caldav|google|yandex|scenarios]\n");
+    fwrite(STDERR, "Usage: php tests/run.php [all|core|caldav|google|sync|yandex|scenarios]\n");
     exit(1);
 }
 $root = dirname(__DIR__);
@@ -29,9 +29,9 @@ require __DIR__ . '/bootstrap.php';
 
 $total = 0;
 $failed = 0;
-$suites = in_array($package, ['all', 'scenarios'], true) ? $packages : [$package];
+$suites = in_array($package, ['all', 'scenarios'], true) ? [...$packages, 'integration'] : [$package];
 foreach ($suites as $suite) {
-    $files = $package === 'scenarios' ? [] : testFiles($root . '/packages/' . $suite . '/tests');
+    $files = $package === 'scenarios' || $suite === 'integration' ? [] : testFiles($root . '/packages/' . $suite . '/tests');
     $scenarios = __DIR__ . '/Scenarios/' . ucfirst($suite);
     if (is_dir($scenarios)) {
         array_push($files, ...testFiles($scenarios));

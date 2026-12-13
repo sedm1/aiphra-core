@@ -1,0 +1,23 @@
+{
+    "name": "aiphra/sync",
+    "description": "Snapshot-based calendar comparison, merge and mirror for Aiphra.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.5",
+        "aiphra/core": "~0.2.0"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.2.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "AiphraCore\\Sync\\": "src/"
+        }
+    }
+}

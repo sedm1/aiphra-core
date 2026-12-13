@@ -3,10 +3,11 @@
 namespace AiphraCore\CalDav\Event;
 
 use AiphraCore\CalDav\Client;
+use AiphraCore\CalDav\Event\ICalendar\EventDates;
 use AiphraCore\CalDav\Field\EventField;
-use AiphraCore\Exceptions\ValidationException;
-use AiphraCore\Objects\Events\{Event, EventMutationResult};
-use AiphraCore\Queries\EventQuery;
+use AiphraCore\Exceptions\{UnsupportedOperationException, ValidationException};
+use AiphraCore\Objects\Events\{Event, EventData, EventMutationResult};
+use AiphraCore\Queries\{EventMutations, EventQuery};
 use DateTimeImmutable;
 
 /**
@@ -14,7 +15,20 @@ use DateTimeImmutable;
  *
  * @extends EventQuery<Client>
  */
-class EditableEventQuery extends EventQuery {
+class EditableEventQuery extends EventQuery implements EventMutations {
+    /**
+     * Проверить точность дат и доступность полей до первой сетевой записи.
+     */
+    public function validateWrite(?Event $current, ?EventData $data): void {
+        if ($data === null) {
+            return;
+        }
+        if ($current !== null && $current->allDay !== $data->allDay) {
+            throw new UnsupportedOperationException('CalDAV cannot change the allDay flag.');
+        }
+        EventDates::validate($data->start, $data->end, $data->allDay);
+    }
+
     /**
      * Создать событие в выбранном календаре.
      */

@@ -2,9 +2,9 @@
 
 namespace AiphraCore\CalDav\Calendar;
 
-use AiphraCore\CalDav\WebDav\{Connection, UrlResolver};
+use AiphraCore\CalDav\WebDav\{Connection, Resource, UrlResolver};
 use AiphraCore\Exceptions\{ProviderResponseException, ResourceNotFoundException};
-use AiphraCore\Objects\Calendars\Calendar;
+use AiphraCore\Objects\Calendars\{Calendar, EventPermissions};
 use Closure;
 
 /**
@@ -58,7 +58,7 @@ final readonly class CalendarCollection {
         $key = $this->key($id);
         foreach ($this->read($url) as $calendar) {
             if ($this->key($calendar->id) === $key) {
-                return new Calendar($id, $calendar->name, $calendar->timezone);
+                return new Calendar($id, $calendar->name, $calendar->timezone, $calendar->eventPermissions);
             }
         }
         throw new ResourceNotFoundException('Calendar not found.');
@@ -80,14 +80,33 @@ final readonly class CalendarCollection {
      */
     private function read(string $url, bool $includeChildren = false): iterable {
         $base = $includeChildren ? UrlResolver::collectionBase($url) : $url;
-        foreach ($this->connection->propfind($url, '<d:resourcetype/><d:displayname/>', $includeChildren) as $resource) {
+        $properties = '<d:resourcetype/><d:displayname/><d:current-user-privilege-set/>';
+        foreach ($this->connection->propfind($url, $properties, $includeChildren) as $resource) {
             // Календарь помечен элементом calendar в resourcetype.
             if (!$resource->hasChildElement('DAV:', 'resourcetype', 'urn:ietf:params:xml:ns:caldav', 'calendar')) {
                 continue;
             }
             $href = $this->connection->urls->resolve($resource->url, str_starts_with($resource->url, '?') ? $url : $base);
-            yield new Calendar($this->id($href), $resource->text('DAV:', 'displayname'));
+            yield new Calendar($this->id($href), $resource->text('DAV:', 'displayname'), eventPermissions: self::permissions($resource));
         }
+    }
+
+    /**
+     * Прочитать права коллекции по RFC 3744. Отдельные ресурсы могут иметь собственные ограничения.
+     */
+    private static function permissions(Resource $resource): ?EventPermissions {
+        $property = 'current-user-privilege-set';
+        if (!$resource->hasProperty('DAV:', $property)) {
+            return null;
+        }
+        $has = static fn (string $name): bool => $resource->hasChildElement('DAV:', $property, 'DAV:', $name);
+        $write = $has('all') || $has('write');
+
+        return new EventPermissions(
+            create: $write || $has('bind'),
+            update: $write || $has('write-content'),
+            delete: $write || $has('unbind'),
+        );
     }
 
     /**

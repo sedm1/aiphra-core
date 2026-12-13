@@ -25,6 +25,13 @@ final readonly class Resource {
     }
 
     /**
+     * Отличить отсутствующее свойство от переданного пустого значения.
+     */
+    public function hasProperty(string $namespace, string $property): bool {
+        return isset($this->properties[$namespace][$property]);
+    }
+
+    /**
      * Извлечь ссылки DAV:href из свойства. Адрес может быть относительным.
      *
      * @return list<string>

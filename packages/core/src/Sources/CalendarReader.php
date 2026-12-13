@@ -30,6 +30,15 @@ final readonly class CalendarReader {
     }
 
     /**
+     * Различить одноимённые календари разных подключений в текущем процессе.
+     *
+     * @internal
+     */
+    public function connectionKey(): string {
+        return spl_object_id($this->reader) . ':' . $this->id;
+    }
+
+    /**
      * Подготовить запрос событий с операциями источника.
      *
      * @return TEvents

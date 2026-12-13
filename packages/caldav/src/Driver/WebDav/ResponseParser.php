@@ -84,6 +84,10 @@ final class ResponseParser {
             if ($code === 404) {
                 continue;
             }
+            // Отдельный запрет на просмотр прав не делает недоступными метаданные календаря.
+            if ($code === 403 && $xpath->evaluate('count(d:prop/*) = 1 and d:prop/d:current-user-privilege-set', $group)) {
+                continue;
+            }
             Errors::check(new Response($code));
             /**
              * @var DOMNodeList<DOMElement> $elements

@@ -53,7 +53,7 @@ function buildArchives(string $version, string $output): array {
             if (!$file->isFile() || $file->isLink()) { throw new RuntimeException('Unexpected source entry: ' . $file->getPathname()); }
             $files[substr($file->getPathname(), strlen($directory) + 1)] = $file->getPathname();
         }
-        foreach (['LICENSE', 'LICENSE.md'] as $file) {
+        foreach (['LICENSE', 'LICENSE.md', 'README.md'] as $file) {
             if (is_file($directory . '/' . $file)) {
                 $files[$file] = $directory . '/' . $file;
             }
@@ -79,7 +79,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
         $output = $argv[2] ?? dirname(__DIR__) . '/dist/v' . $version;
         foreach (buildRelease($version, $output) as $archive) { echo $archive . "\n"; }
     } catch (Throwable $exception) {
-        fwrite(STDERR, $exception->getMessage() . "\nUsage: composer release:build -- 0.1.0 [output-directory]\n");
+        fwrite(STDERR, $exception->getMessage() . "\nUsage: composer release:build -- <version> [output-directory]\n");
         exit(1);
     }
 }

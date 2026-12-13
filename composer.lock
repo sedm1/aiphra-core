@@ -4,19 +4,19 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b7d066cf45fe3ab87c6aff4ddadace59",
+    "content-hash": "bd530bab40bb47465dda9e6ce5028b5b",
     "packages": [],
     "packages-dev": [
         {
             "name": "aiphra/caldav",
-            "version": "0.1.x-dev",
+            "version": "0.2.x-dev",
             "dist": {
                 "type": "path",
                 "url": "packages/caldav",
-                "reference": "6cc82cc0a36ac066ad7c30b46dcf9720ba742e97"
+                "reference": "86438b870ccf25d05ef99c3df99a00452f437f34"
             },
             "require": {
-                "aiphra/core": "~0.1.0",
+                "aiphra/core": "~0.2.0",
                 "ext-dom": "*",
                 "ext-filter": "*",
                 "ext-libxml": "*",
@@ -26,7 +26,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -36,7 +36,7 @@
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Reusable CalDAV client and calendar provider for Aiphra.",
             "transport-options": {
@@ -46,11 +46,11 @@
         },
         {
             "name": "aiphra/core",
-            "version": "0.1.x-dev",
+            "version": "0.2.x-dev",
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "f6c7319321e6195322739b54b8dc12d5698ec0b0"
+                "reference": "1724b9c6ee8df7f881dc4ec6bfa165aebff023b7"
             },
             "require": {
                 "php": "^8.5"
@@ -61,7 +61,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -70,7 +70,7 @@
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Provider-independent calendar objects, filters, operations and HTTP contracts for Aiphra.",
             "transport-options": {
@@ -80,22 +80,22 @@
         },
         {
             "name": "aiphra/google",
-            "version": "0.1.x-dev",
+            "version": "0.2.x-dev",
             "dist": {
                 "type": "path",
                 "url": "packages/google",
-                "reference": "ec1729cfcb3a8464a211d06c4127e49f287d49dc"
+                "reference": "3524b74f1a81099b817050e4e59df862cfc279c0"
             },
             "require": {
-                "aiphra/caldav": "~0.1.0",
-                "aiphra/core": "~0.1.0",
+                "aiphra/caldav": "~0.2.0",
+                "aiphra/core": "~0.2.0",
                 "ext-filter": "*",
                 "php": "^8.5"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -104,7 +104,7 @@
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Google Calendar provider with OAuth, CalDAV and REST API methods for Aiphra.",
             "transport-options": {
@@ -113,22 +113,54 @@
             }
         },
         {
-            "name": "aiphra/yandex",
-            "version": "0.1.x-dev",
+            "name": "aiphra/sync",
+            "version": "0.2.x-dev",
             "dist": {
                 "type": "path",
-                "url": "packages/yandex",
-                "reference": "7f56803604f2c8c6e92ff939ce7e7be29a07529e"
+                "url": "packages/sync",
+                "reference": "bb3f3e49ea402c33118539e07a263192725ae777"
             },
             "require": {
-                "aiphra/caldav": "~0.1.0",
-                "aiphra/core": "~0.1.0",
+                "aiphra/core": "~0.2.0",
                 "php": "^8.5"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.1.x-dev"
+                    "dev-main": "0.2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AiphraCore\\Sync\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Snapshot-based calendar comparison, merge and mirror for Aiphra.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "aiphra/yandex",
+            "version": "0.2.x-dev",
+            "dist": {
+                "type": "path",
+                "url": "packages/yandex",
+                "reference": "b77849c060595cc33ea2f8bf3556ffe6d506b864"
+            },
+            "require": {
+                "aiphra/caldav": "~0.2.0",
+                "aiphra/core": "~0.2.0",
+                "php": "^8.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -137,7 +169,7 @@
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Yandex Calendar provider over CalDAV for Aiphra.",
             "transport-options": {
@@ -459,6 +491,7 @@
         "aiphra/caldav": 20,
         "aiphra/core": 20,
         "aiphra/google": 20,
+        "aiphra/sync": 20,
         "aiphra/yandex": 20
     },
     "prefer-stable": true,

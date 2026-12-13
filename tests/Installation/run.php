@@ -8,9 +8,11 @@ require $root . '/tools/build-release.php';
 require $root . '/tools/build-repository.php';
 
 $temporary = temporaryDirectory('aiphra-install-');
-$packages = ['core' => 'aiphra/core', 'caldav' => 'aiphra/caldav', 'google' => 'aiphra/google', 'yandex' => 'aiphra/yandex'];
+$packages = ['core' => 'aiphra/core', 'caldav' => 'aiphra/caldav', 'google' => 'aiphra/google', 'sync' => 'aiphra/sync', 'yandex' => 'aiphra/yandex'];
 $workspace = json_decode(file_get_contents($root . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 $developmentVersions = $workspace['repositories'][0]['options']['versions'];
+$license = file_get_contents($root . '/LICENSE');
+if (!$license) { throw new RuntimeException('Missing workspace license.'); }
 $calendarDependencies = ['sabre/uri', 'sabre/vobject', 'sabre/xml'];
 $externalVersions = [];
 foreach ($calendarDependencies as $name) {
@@ -21,11 +23,11 @@ $externalRepository = [
     'url' => $root . '/vendor/sabre/*',
     'options' => ['symlink' => false, 'versions' => $externalVersions],
 ];
-$stableVersion = str_replace('.x-dev', '.1', $developmentVersions['aiphra/core']);
+$stableVersion = str_replace('.x-dev', '.0', $developmentVersions['aiphra/core']);
 try {
     buildRelease($stableVersion, $temporary . '/archives');
     buildRelease($stableVersion, $temporary . '/releases/v' . $stableVersion);
-    $nextVersion = substr($stableVersion, 0, strrpos($stableVersion, '.') + 1) . '2';
+    $nextVersion = substr($stableVersion, 0, strrpos($stableVersion, '.') + 1) . '1';
     buildRelease($nextVersion, $temporary . '/releases/v' . $nextVersion);
     buildRepository($temporary . '/releases', $temporary . '/repository', 'file://' . $temporary . '/repository');
     foreach (['path', 'artifact', 'composer'] as $mode) {
@@ -56,11 +58,17 @@ try {
             runCommand([PHP_BINARY, $root . '/tests/run.php', $suite], $root, $environment);
             $expected = match ($suite) {
                 'core' => ['aiphra/core'],
+                'sync' => ['aiphra/core', 'aiphra/sync'],
                 'caldav' => ['aiphra/core', 'aiphra/caldav', ...$calendarDependencies],
                 default => ['aiphra/core', 'aiphra/caldav', $name, ...$calendarDependencies],
             };
             $installed = json_decode(file_get_contents($directory . '/vendor/composer/installed.json'), true, flags: JSON_THROW_ON_ERROR);
-            $actual = array_column($installed['packages'], 'name');
+            $metadata = array_column($installed['packages'], null, 'name');
+            if (($metadata[$name]['license'] ?? []) !== [$workspace['license']]
+                || file_get_contents($directory . '/vendor/' . $name . '/LICENSE') !== $license) {
+                throw new RuntimeException('Incorrect license for ' . $name . ' installed from ' . $mode);
+            }
+            $actual = array_keys($metadata);
             sort($actual);
             sort($expected);
             if ($expected !== $actual) { throw new RuntimeException('Unwanted or missing dependencies for ' . $name); }
@@ -74,18 +82,18 @@ try {
                     if ($package['name'] === $name && $package['version'] !== $stableVersion) { throw new RuntimeException('An earlier release disappeared from the catalog.'); }
                 }
             }
-            if ($suite === 'core') {
+            if ($suite === 'core' || $suite === 'sync') {
                 /**
                  * Проверить ядро без расширений из php.ini.
                  */
-                runCommand([PHP_BINARY, '-n', $root . '/tests/run.php', 'core'], $root, $environment);
+                runCommand([PHP_BINARY, '-n', $root . '/tests/run.php', $suite], $root, $environment);
                 runCommand([PHP_BINARY, '-r', 'require getenv("AIPHRA_AUTOLOAD"); if (class_exists("AiphraCore\\CalDav\\Client") || class_exists("AiphraCore\\Providers\\GoogleCalendar\\Provider")) { exit(1); }'], $root, $environment);
             } elseif ($suite === 'caldav') {
                 runCommand([PHP_BINARY, '-r', 'require getenv("AIPHRA_AUTOLOAD"); if (class_exists("AiphraCore\\Providers\\GoogleCalendar\\Provider")) { exit(1); }'], $root, $environment);
             }
         }
     }
-    echo "\nAll twelve isolated installations passed, including version selection and the core test under php -n.\n";
+    echo "\nAll fifteen isolated installations passed, including version selection and core/sync tests under php -n.\n";
 } finally {
     removeTemporaryDirectory($temporary);
 }

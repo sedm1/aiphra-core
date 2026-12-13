@@ -7,6 +7,7 @@ use AiphraCore\Filters\Filter;
 use AiphraCore\Objects\Calendars\Calendar;
 use AiphraCore\Objects\Events\Event;
 use BackedEnum;
+use Closure;
 
 /**
  * Запрос с фильтрами, пагинацией и значениями записи. Настройки возвращают копию.
@@ -24,6 +25,10 @@ abstract class Query {
     protected array $values = [];
     private ?int $limit = null;
     private int $offset = 0;
+    /**
+     * @var (Closure(TResult): bool)|null
+     */
+    private ?Closure $guard = null;
 
     /**
      * Задать фильтры. Между группами И, внутри ИЛИ.
@@ -83,6 +88,15 @@ abstract class Query {
     }
 
     /**
+     * Дополнительно проверить выбранную версию записи, в том числе при повторном чтении перед записью.
+     *
+     * @param Closure(TResult): bool $guard
+     */
+    public function guard(Closure $guard): static {
+        return clone($this, ['guard' => $guard]);
+    }
+
+    /**
      * Прочитать список подходящих записей.
      *
      * @return list<TResult>
@@ -108,6 +122,6 @@ abstract class Query {
      * Собрать фильтры и параметры страницы.
      */
     final protected function selection(): Selection {
-        return new Selection($this->groups, $this->limit, $this->offset);
+        return new Selection($this->groups, $this->limit, $this->offset, $this->guard);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace AiphraCore\Sources;
 
-use AiphraCore\Queries\{CalendarQuery, EventQuery};
+use AiphraCore\Queries\{CalendarQuery, EditableEventQuery, EventQuery};
 
 /**
  * Точка входа для запросов к календарям и событиям источника.
@@ -21,6 +21,15 @@ class CalendarClient {
         protected readonly Reader $reader,
         private readonly string $eventQuery = EventQuery::class,
     ) {}
+
+    /**
+     * Подключить поштучную запись событий с общими фильтрами и пагинацией.
+     *
+     * @return self<Reader&EventWriter, EditableEventQuery>
+     */
+    public static function editable(Reader&EventWriter $reader): self {
+        return new self($reader, EditableEventQuery::class);
+    }
 
     /**
      * Создать запрос списка календарей.

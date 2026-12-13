@@ -24,7 +24,12 @@ final readonly class Selection {
      *
      * @param list<non-empty-list<Filter>> $groups
      */
-    public function __construct(array $groups = [], public ?int $limit = null, public int $offset = 0) {
+    public function __construct(
+        array $groups = [],
+        public ?int $limit = null,
+        public int $offset = 0,
+        private ?Closure $guard = null,
+    ) {
         foreach ($groups as $groupIndex => $group) {
             foreach ($group as $index => $filter) {
                 if ($filter->field !== 'id') {
@@ -129,7 +134,7 @@ final readonly class Selection {
             throw new UnsupportedFilterException("The source did not supply data for the filter on {$missing}.");
         }
 
-        return true;
+        return $this->guard === null || ($this->guard)($item) === true;
     }
 
     /**
